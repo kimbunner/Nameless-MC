@@ -14,6 +14,10 @@ on:
       - synchronize
       - labeled
 
+permissions:
+  contents: write
+  actions: read
+
 jobs:
   build:
     env:
@@ -93,6 +97,8 @@ jobs:
       - name: Create Release
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
         uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref_name }}-${{ github.run_id }}
           name: ${{ github.ref_name }} build ${{ github.run_id }}
