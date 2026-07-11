@@ -100,10 +100,13 @@ jobs:
         run: |
           git config --global user.email "no-reply@github.com"
           git config --global user.name "GitHub Actions"
+          chmod +x gradlew
           ./gradlew applyPatches --stacktrace
 
       - name: Build
-        run: ./gradlew build --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew build --stacktrace
 
       - name: Upload Test Results
         if: always()
@@ -115,7 +118,9 @@ jobs:
 
       - name: Create Paperclip Jar
         if: fromJSON(steps.determine.outputs.result).action == 'paperclip'
-        run: ./gradlew createPaperclipJar --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew createPaperclipJar --stacktrace
 
       - name: Upload Paperclip Jar
         if: fromJSON(steps.determine.outputs.result).action == 'paperclip'
