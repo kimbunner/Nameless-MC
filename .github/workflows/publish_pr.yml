@@ -17,12 +17,24 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare GitHub App private key
+        shell: bash
+        run: |
+          if [ -f "anamelessmcserver.2026-07-11.private-key.pem" ]; then
+            echo "GH_APP_PRIVATE_KEY<<EOF" >> "$GITHUB_ENV"
+            cat "anamelessmcserver.2026-07-11.private-key.pem" >> "$GITHUB_ENV"
+            echo "EOF" >> "$GITHUB_ENV"
+          fi
+
       - name: Generate an Application repository access token
         id: gen_repo_token
         uses: kattecon/gh-app-access-token-gen@v1
         with:
           app_id: 1408328
-          private_key: ${{ secrets.PR_PUBLISHING_GH_APP_KEY }}
+          private_key: ${{ env.GH_APP_PRIVATE_KEY || secrets.PR_PUBLISHING_GH_APP_KEY }}
           repository: ${{ github.repository }}
       - name: Publish PR
         uses: PaperMC/action-pr-publishing@paper
