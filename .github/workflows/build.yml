@@ -129,10 +129,22 @@ jobs:
           name: paper-${{ fromJSON(steps.determine.outputs.result).pr }}
           path: paper-server/build/libs/paper-paperclip-*.jar
 
+      - name: Generate an Application repository access token
+        if: fromJSON(steps.determine.outputs.result).action == 'paperclip'
+        id: gen_repo_token
+        uses: kattecon/gh-app-access-token-gen@v1
+        with:
+          app_id: 1408328
+          private_key: ${{ secrets.PR_PUBLISHING_GH_APP_KEY }}
+          repository: ${{ github.repository }}
+
       - name: Publish Artifacts
         if: fromJSON(steps.determine.outputs.result).action == 'paperclip'
+        env:
+          GITHUB_TOKEN: ${{ steps.gen_repo_token.outputs.token }}
         uses: PaperMC/action-pr-publishing/upload@paper
         with:
+          publishing-token: ${{ github.token }}
           # TODO fallback for failing javadoc
           publishing-task: ":paper-api:publishAllPublicationsTo_githubPackages_PRsRepository publishDevBundlePublicationTo_githubPackages_PRsRepository -PpublishDevBundle"
   event_file:
