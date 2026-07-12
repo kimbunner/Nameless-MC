@@ -6,6 +6,8 @@ Paper [![Version](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2
 [![Open Collective](https://img.shields.io/opencollective/all/papermc?label=OpenCollective%20Sponsors)](https://opencollective.com/papermc)
 ===========
 
+This fork is built as custom version 1.0.0.
+
 The most widely used, high-performance Minecraft server that aims to fix gameplay and mechanics inconsistencies.
 
 

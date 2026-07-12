@@ -104,21 +104,24 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
     public Material getBlockType(int x, int y, int z) {
         this.validateChunkCoordinates(x, y, z);
 
-        return this.blockIds[this.getSectionIndex(y)].get(x, y & 0xF, z).getBukkitMaterial(); // Paper - optimise get calls
+        final int sectionIndex = this.getSectionIndex(y);
+        return this.blockIds[sectionIndex].get(x, y & 0xF, z).getBukkitMaterial(); // Paper - optimise get calls
     }
 
     @Override
     public final BlockData getBlockData(int x, int y, int z) {
         this.validateChunkCoordinates(x, y, z);
 
-        return this.blockIds[this.getSectionIndex(y)].get(x, y & 0xF, z).asBlockData();
+        final int sectionIndex = this.getSectionIndex(y);
+        return this.blockIds[sectionIndex].get(x, y & 0xF, z).asBlockData();
     }
 
     @Override
     public final int getData(int x, int y, int z) {
         this.validateChunkCoordinates(x, y, z);
 
-        return CraftMagicNumbers.toLegacyData(this.blockIds[this.getSectionIndex(y)].get(x, y & 0xF, z));
+        final int sectionIndex = this.getSectionIndex(y);
+        return CraftMagicNumbers.toLegacyData(this.blockIds[sectionIndex].get(x, y & 0xF, z));
     }
 
     @Override
@@ -126,8 +129,9 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
         Preconditions.checkState(this.skylight != null, "ChunkSnapshot created without light data. Please call getSnapshot with includeLightData=true"); // Paper - Add getChunkSnapshot includeLightData parameter
         this.validateChunkCoordinates(x, y, z);
 
-        int off = ((y & 0xF) << 7) | (z << 3) | (x >> 1);
-        return (this.skylight[this.getSectionIndex(y)][off] >> ((x & 1) << 2)) & 0xF;
+        final int sectionIndex = this.getSectionIndex(y);
+        final int off = ((y & 0xF) << 7) | (z << 3) | (x >> 1);
+        return (this.skylight[sectionIndex][off] >> ((x & 1) << 2)) & 0xF;
     }
 
     @Override
@@ -135,8 +139,9 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
         Preconditions.checkState(this.emitLight != null, "ChunkSnapshot created without light data. Please call getSnapshot with includeLightData=true"); // Paper - Add getChunkSnapshot includeLightData parameter
         this.validateChunkCoordinates(x, y, z);
 
-        int off = ((y & 0xF) << 7) | (z << 3) | (x >> 1);
-        return (this.emitLight[this.getSectionIndex(y)][off] >> ((x & 1) << 2)) & 0xF;
+        final int sectionIndex = this.getSectionIndex(y);
+        final int off = ((y & 0xF) << 7) | (z << 3) | (x >> 1);
+        return (this.emitLight[sectionIndex][off] >> ((x & 1) << 2)) & 0xF;
     }
 
     @Override
@@ -157,7 +162,8 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
         Preconditions.checkState(this.biome != null, "ChunkSnapshot created without biome. Please call getSnapshot with includeBiome=true");
         this.validateChunkCoordinates(x, y, z);
 
-        PalettedContainerRO<Holder<net.minecraft.world.level.biome.Biome>> biome = this.biome[this.getSectionIndex(y)]; // SPIGOT-7188: Don't need to convert y to biome coordinate scale since it is bound to the block chunk section
+        final int sectionIndex = this.getSectionIndex(y);
+        final PalettedContainerRO<Holder<net.minecraft.world.level.biome.Biome>> biome = this.biome[sectionIndex]; // SPIGOT-7188: Don't need to convert y to biome coordinate scale since it is bound to the block chunk section
         return CraftBiome.minecraftHolderToBukkit(biome.get(x >> 2, (y & 0xF) >> 2, z >> 2));
     }
 
@@ -171,7 +177,8 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
         Preconditions.checkState(this.biome != null, "ChunkSnapshot created without biome. Please call getSnapshot with includeBiome=true");
         this.validateChunkCoordinates(x, y, z);
 
-        PalettedContainerRO<Holder<net.minecraft.world.level.biome.Biome>> biome = this.biome[this.getSectionIndex(y)]; // SPIGOT-7188: Don't need to convert y to biome coordinate scale since it is bound to the block chunk section
+        final int sectionIndex = this.getSectionIndex(y);
+        final PalettedContainerRO<Holder<net.minecraft.world.level.biome.Biome>> biome = this.biome[sectionIndex]; // SPIGOT-7188: Don't need to convert y to biome coordinate scale since it is bound to the block chunk section
         return biome.get(x >> 2, (y & 0xF) >> 2, z >> 2).value().getTemperature(new BlockPos((this.x << 4) | x, y, (this.z << 4) | z), this.seaLevel);
     }
 

@@ -123,6 +123,7 @@ public final class CraftMagicNumbers implements UnsafeValues {
     private static final Map<Item, Material> ITEM_MATERIAL = new HashMap<>();
     private static final Map<Material, Item> MATERIAL_ITEM = new HashMap<>();
     private static final Map<Material, Block> MATERIAL_BLOCK = new HashMap<>();
+    private static final Map<Material, Material> LEGACY_MATERIAL_CACHE = new HashMap<>(Material.values().length);
 
     static {
         for (Block block : BuiltInRegistries.BLOCK) {
@@ -156,19 +157,30 @@ public final class CraftMagicNumbers implements UnsafeValues {
         return CraftMagicNumbers.ITEM_MATERIAL.getOrDefault(item, Material.AIR);
     }
 
-    public static Item getItem(Material material) {
-        if (material != null && material.isLegacy()) {
-            material = CraftLegacy.fromLegacy(material);
+    private static Material normalizeLegacyMaterial(Material material) {
+        if (material == null || !material.isLegacy()) {
+            return material;
         }
 
+        Material normalized = CraftMagicNumbers.LEGACY_MATERIAL_CACHE.get(material);
+        if (normalized != null) {
+            return normalized;
+        }
+
+        normalized = CraftLegacy.fromLegacy(material);
+        if (normalized != null) {
+            CraftMagicNumbers.LEGACY_MATERIAL_CACHE.put(material, normalized);
+        }
+        return normalized;
+    }
+
+    public static Item getItem(Material material) {
+        material = CraftMagicNumbers.normalizeLegacyMaterial(material);
         return CraftMagicNumbers.MATERIAL_ITEM.get(material);
     }
 
     public static Block getBlock(Material material) {
-        if (material != null && material.isLegacy()) {
-            material = CraftLegacy.fromLegacy(material);
-        }
-
+        material = CraftMagicNumbers.normalizeLegacyMaterial(material);
         return CraftMagicNumbers.MATERIAL_BLOCK.get(material);
     }
     // ========================================================================

@@ -46,6 +46,17 @@ public class PaperVersionFetcher implements VersionFetcher {
     private static final String USER_AGENT = BUILD_INFO.brandName() + "/" + BUILD_INFO.asString(VERSION_SIMPLE) + " (https://papermc.io)";
     private static final Gson GSON = new Gson();
 
+    private static String getCustomVersion() {
+        return System.getProperty("paper.customVersion", "1.0.0");
+    }
+
+    static String getVersionInfoUnavailableLabel(final OptionalInt buildNumber, final Optional<String> gitBranch, final Optional<String> gitCommit) {
+        if (buildNumber.isEmpty() && gitBranch.isEmpty() && gitCommit.isEmpty()) {
+            return "custom version " + getCustomVersion();
+        }
+        return "development version";
+    }
+
     @Override
     public long getCacheTime() {
         return 720000;
@@ -55,7 +66,8 @@ public class PaperVersionFetcher implements VersionFetcher {
     public Component getVersionMessage() {
         final Component updateMessage;
         if (BUILD_INFO.buildNumber().isEmpty() && BUILD_INFO.gitCommit().isEmpty()) {
-            updateMessage = text("You are running a development version without access to version information", color(0xFF5300));
+            final String unavailableLabel = getVersionInfoUnavailableLabel(BUILD_INFO.buildNumber(), BUILD_INFO.gitBranch(), BUILD_INFO.gitCommit());
+            updateMessage = text("You are running " + unavailableLabel + " without access to version information", color(0xFF5300));
         } else {
             updateMessage = getUpdateStatusMessage();
         }
@@ -69,7 +81,8 @@ public class PaperVersionFetcher implements VersionFetcher {
 
         final OptionalInt buildNumber = BUILD_INFO.buildNumber();
         if (buildNumber.isEmpty() && BUILD_INFO.gitCommit().isEmpty()) {
-            COMPONENT_LOGGER.warn(text("*** You are running a development version without access to version information ***"));
+            final String unavailableLabel = getVersionInfoUnavailableLabel(buildNumber, BUILD_INFO.gitBranch(), BUILD_INFO.gitCommit());
+            COMPONENT_LOGGER.warn(text("*** You are running " + unavailableLabel + " without access to version information ***"));
         } else {
             final Optional<MinecraftVersionFetcher> apiResult = fetchMinecraftVersionList();
             if (buildNumber.isPresent()) {

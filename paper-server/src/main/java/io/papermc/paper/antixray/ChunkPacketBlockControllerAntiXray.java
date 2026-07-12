@@ -314,7 +314,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
                     for (int z = 0; z < 16; z++) {
                         for (int x = 0; x < 16; x++) {
                             current[z][x] = true;
-                            next[z][x] = skipFirstLayer || isTransparent(belowChunkSection, x, 15, z);
+                            next[z][x] = skipFirstLayer || isAir(belowChunkSection, x, 15, z);
                         }
                     }
 
@@ -352,7 +352,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
 
                         for (int z = 0; z < 16; z++) {
                             for (int x = 0; x < 16; x++) {
-                                if (isTransparent(aboveChunkSection, x, 0, z)) {
+                                if (isAir(aboveChunkSection, x, 0, z)) {
                                     current[z][x] = true;
                                 }
                             }
@@ -394,7 +394,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
             next[0][1] = true;
             next[1][0] = true;
         } else {
-            if (current[0][0] || isTransparent(nearbyChunkSections[2], 0, y, 15) || isTransparent(nearbyChunkSections[0], 15, y, 0)) {
+            if (isExposedToAir(current[0][0], next[0][0], isAir(nearbyChunkSections[2], 0, y, 15), isAir(nearbyChunkSections[3], 0, y, 0), isAir(nearbyChunkSections[0], 15, y, 0), isAir(nearbyChunkSections[1], 0, y, 0))) {
                 bitStorageWriter.skip();
             } else {
                 bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -415,7 +415,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
                 next[0][x + 1] = true;
                 next[1][x] = true;
             } else {
-                if (current[0][x] || isTransparent(nearbyChunkSections[2], x, y, 15)) {
+                if (isExposedToAir(current[0][x], next[0][x], isAir(nearbyChunkSections[2], x, y, 15), isAir(nearbyChunkSections[3], x, y, 0), false, false)) {
                     bitStorageWriter.skip();
                 } else {
                     bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -435,7 +435,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
             next[0][14] = true;
             next[1][15] = true;
         } else {
-            if (current[0][15] || isTransparent(nearbyChunkSections[2], 15, y, 15) || isTransparent(nearbyChunkSections[1], 0, y, 0)) {
+            if (isExposedToAir(current[0][15], next[0][15], isAir(nearbyChunkSections[2], 15, y, 15), isAir(nearbyChunkSections[3], 15, y, 0), isAir(nearbyChunkSections[1], 0, y, 0), false)) {
                 bitStorageWriter.skip();
             } else {
                 bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -457,7 +457,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
                 next[z - 1][0] = true;
                 next[z + 1][0] = true;
             } else {
-                if (current[z][0] || isTransparent(nearbyChunkSections[0], 15, y, z)) {
+                if (isExposedToAir(current[z][0], next[z][0], false, false, isAir(nearbyChunkSections[0], 15, y, z), isAir(nearbyChunkSections[1], 0, y, z))) {
                     bitStorageWriter.skip();
                 } else {
                     bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -479,7 +479,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
                     next[z - 1][x] = true;
                     next[z + 1][x] = true;
                 } else {
-                    if (current[z][x]) {
+                    if (isExposedToAir(current[z][x], next[z][x], false, false, false, false)) {
                         bitStorageWriter.skip();
                     } else {
                         bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -500,7 +500,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
                 next[z - 1][15] = true;
                 next[z + 1][15] = true;
             } else {
-                if (current[z][15] || isTransparent(nearbyChunkSections[1], 0, y, z)) {
+                if (isExposedToAir(current[z][15], next[z][15], false, false, isAir(nearbyChunkSections[1], 0, y, z), false)) {
                     bitStorageWriter.skip();
                 } else {
                     bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -520,7 +520,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
             next[15][1] = true;
             next[14][0] = true;
         } else {
-            if (current[15][0] || isTransparent(nearbyChunkSections[3], 0, y, 0) || isTransparent(nearbyChunkSections[0], 15, y, 15)) {
+            if (isExposedToAir(current[15][0], next[15][0], isAir(nearbyChunkSections[3], 0, y, 0), isAir(nearbyChunkSections[2], 0, y, 15), isAir(nearbyChunkSections[0], 15, y, 15), false)) {
                 bitStorageWriter.skip();
             } else {
                 bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -541,7 +541,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
                 next[15][x + 1] = true;
                 next[14][x] = true;
             } else {
-                if (current[15][x] || isTransparent(nearbyChunkSections[3], x, y, 0)) {
+                if (isExposedToAir(current[15][x], next[15][x], false, false, isAir(nearbyChunkSections[3], x, y, 0), false)) {
                     bitStorageWriter.skip();
                 } else {
                     bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -561,7 +561,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
             next[15][14] = true;
             next[14][15] = true;
         } else {
-            if (current[15][15] || isTransparent(nearbyChunkSections[3], 15, y, 0) || isTransparent(nearbyChunkSections[1], 0, y, 15)) {
+            if (isExposedToAir(current[15][15], next[15][15], isAir(nearbyChunkSections[3], 15, y, 0), isAir(nearbyChunkSections[2], 15, y, 15), isAir(nearbyChunkSections[1], 0, y, 15), false)) {
                 bitStorageWriter.skip();
             } else {
                 bitStorageWriter.write(presetBlockStateBits[random.getAsInt()]);
@@ -573,19 +573,16 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
         }
     }
 
-    private boolean isTransparent(LevelChunkSection chunkSection, int x, int y, int z) {
+    static boolean isExposedToAir(boolean above, boolean below, boolean north, boolean south, boolean east, boolean west) {
+        return above || below || north || south || east || west;
+    }
+
+    private boolean isAir(LevelChunkSection chunkSection, int x, int y, int z) {
         if (chunkSection == EMPTY_SECTION) {
             return true;
         }
 
-        try {
-            return !solidGlobal[GLOBAL_BLOCKSTATE_PALETTE.idFor(chunkSection.getBlockState(x, y, z), PaletteResize.noResizeExpected())];
-        } catch (MissingPaletteEntryException e) {
-            // Race condition / visibility issue / no happens-before relationship
-            // We don't care and treat the block as transparent
-            // Internal implementation details of PalettedContainer, LinearPalette, HashMapPalette, CrudeIncrementalIntIdentityHashBiMap, ... guarantee us that no (other) exceptions will occur
-            return true;
-        }
+        return chunkSection.getBlockState(x, y, z).isAir();
     }
 
     private boolean[] readPalette(Palette<BlockState> palette, boolean[] temp, boolean[] global) {

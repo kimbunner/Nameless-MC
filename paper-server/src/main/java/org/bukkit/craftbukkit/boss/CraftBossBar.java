@@ -2,7 +2,7 @@ package org.bukkit.craftbukkit.boss;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -24,9 +24,10 @@ import org.bukkit.entity.Player;
 public class CraftBossBar implements BossBar {
 
     private final ServerBossEvent handle;
-    private Map<BarFlag, FlagContainer> flags;
+    private final Map<BarFlag, FlagContainer> flags;
 
     public CraftBossBar(String title, BarColor color, BarStyle style, BarFlag... flags) {
+        this.flags = new EnumMap<>(BarFlag.class);
         this.handle = new ServerBossEvent(
             Mth.createInsecureUUID(RandomSource.create()),
             CraftChatMessage.fromString(title, true)[0],
@@ -45,12 +46,12 @@ public class CraftBossBar implements BossBar {
     }
 
     public CraftBossBar(ServerBossEvent bossEvent) {
+        this.flags = new EnumMap<>(BarFlag.class);
         this.handle = bossEvent;
         this.initialize();
     }
 
     private void initialize() {
-        this.flags = new HashMap<>();
         this.flags.put(BarFlag.DARKEN_SKY, new FlagContainer(this.handle::shouldDarkenScreen, this.handle::setDarkenScreen));
         this.flags.put(BarFlag.PLAY_BOSS_MUSIC, new FlagContainer(this.handle::shouldPlayBossMusic, this.handle::setPlayBossMusic));
         this.flags.put(BarFlag.CREATE_FOG, new FlagContainer(this.handle::shouldCreateWorldFog, this.handle::setCreateWorldFog));
