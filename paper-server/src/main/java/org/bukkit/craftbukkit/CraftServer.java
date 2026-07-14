@@ -152,6 +152,7 @@ import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.craftbukkit.ban.CraftIpBanList;
 import org.bukkit.craftbukkit.ban.CraftProfileBanList;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
+import org.bukkit.craftbukkit.nameless.NamelessAC;
 import org.bukkit.craftbukkit.boss.CraftBossBar;
 import org.bukkit.craftbukkit.boss.CraftKeyedBossbar;
 import org.bukkit.craftbukkit.command.CraftCommandMap;
@@ -395,6 +396,18 @@ public final class CraftServer implements Server {
         CraftEntityFactory.instance();
     }
 
+    public boolean isNamelessACEnabled() {
+        return this.configuration != null && this.configuration.getBoolean("settings.nameless-ac.enabled", true);
+    }
+
+    public boolean isNamelessACWebhookEnabled() {
+        return this.configuration != null && this.configuration.getBoolean("settings.nameless-ac.webhook-enabled", false);
+    }
+
+    public String getNamelessACWebhookUrl() {
+        return this.configuration != null ? this.configuration.getString("settings.nameless-ac.webhook-url", "") : "";
+    }
+
     public CraftServer(DedicatedServer console, PlayerList playerList) {
         this.console = console;
         this.playerList = (DedicatedPlayerList) playerList;
@@ -471,6 +484,7 @@ public final class CraftServer implements Server {
         this.loadIcon();
         this.loadCompatibilities();
         CraftMagicNumbers.INSTANCE.getCommodore().updateReroute(activeCompatibilities::contains);
+        NamelessAC.initialize(this);
 
         // Set map color cache
         if (this.configuration.getBoolean("settings.use-map-color-cache")) {
