@@ -168,31 +168,39 @@ public final class NamelessAC {
     }
 
     private static void handlePlayerClick(Player player, String action) {
-        if (player == null || action == null) {
+        if (player == null || action == null || player.hasPermission("namelessac.bypass")) {
             return;
         }
-
-        if (player.hasPermission("namelessac.bypass")) {
-            return;
-        }
-
-        player.sendMessage("[Nameless AC] Click Log");
-
+    
         long now = System.currentTimeMillis();
         UUID playerId = player.getUniqueId();
-        Long previousClick = LAST_CLICK_TIMESTAMPS.put(playerId, now);
-
+        
+        // Get the last valid click time without overwriting it instantly
+        Long previousClick = LAST_CLICK_TIMESTAMPS.get(playerId);
+    
         if (previousClick != null) {
             long delta = now - previousClick;
+    
             if (delta < clickWindowMillis) {
-                VIOLATIONS.merge(playerId, 1, Integer::sum);
-                player.kickPlayer("[Nameless AC] detected rapid clicks");
-                player.sendMessage("§c[Nameless AC] detected rapid clicks and kicked you.");
-                LAST_CLICK_TIMESTAMPS.remove(playerId);
-                sendReport(player, action, delta);
+                // Click is too fast! Track violation but DO NOT update the timestamp.
+                // This prevents rapid packet spam from resetting their own cooldown.
+                int currentViolations = VIOLATIONS.merge(playerId, 1, Integer::sum);
+                
+                // Only kick if they fail the check multiple times consecutively (e.g., 3+ violations)
+                if (currentViolations >= 3) {
+                    sendReport(player, action, delta);
+                    LAST_CLICK_TIMESTAMPS.remove(playerId);
+                    VIOLATIONS.remove(playerId); // Clear violations on kick
+                    player.kickPlayer("§c[Nameless AC] Detected rapid clicks.");
+                }
+                return; // Exit early, ignoring this rapid click
             }
         }
+        
+        // If the click was at a normal speed, accept it and update the map
+        LAST_CLICK_TIMESTAMPS.put(playerId, now);
     }
+
 
     private static void sendReport(Player player, String action, long delta) {
         if (!webhookEnabled || webhookUrl == null || webhookUrl.isBlank()) {
